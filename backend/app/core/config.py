@@ -70,6 +70,10 @@ class Settings(BaseSettings):
     require_approved_study_id: bool = True
     allow_live_paid_studies: bool = False
     allow_unapproved_origins: bool = False
+    # When true, every research/automation origin must be loopback
+    # (localhost, 127.x, *.localhost). Production participant platforms are
+    # blocked unconditionally regardless of this flag.
+    research_localhost_only: bool = False
 
     # Survey filtering defaults
     skip_camera_surveys: bool = True

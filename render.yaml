@@ -62,6 +62,11 @@ services:
         sync: false
       - key: AUTOMATION_ENABLED
         value: "true"
+      # Hard safety: when "true", only localhost/loopback origins are allowed.
+      # "false" needed for the deployed Vercel frontend origin; participant
+      # platforms (prolific.com/.co/.ac, mturk.com) are blocked regardless.
+      - key: RESEARCH_LOCALHOST_ONLY
+        value: "false"
 
   - type: worker
     name: ai-survey-worker
@@ -120,6 +125,11 @@ services:
         sync: false
       - key: AUTOMATION_ENABLED
         value: "true"
+      # Hard safety: when "true", only localhost/loopback origins are allowed.
+      # "false" needed for the deployed Vercel frontend origin; participant
+      # platforms (prolific.com/.co/.ac, mturk.com) are blocked regardless.
+      - key: RESEARCH_LOCALHOST_ONLY
+        value: "false"
 
   # Redis-compatible managed key-value store (private network only).
   - type: keyvalue

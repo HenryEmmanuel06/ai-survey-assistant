@@ -17,6 +17,12 @@ from urllib.request import Request, urlopen
 
 from app.core.config import get_settings
 from app.core.logging import get_logger
+from app.research.scope import (
+    assert_localhost_only,
+    assert_not_blocked_platform,
+    is_blocked_platform,
+    is_loopback,
+)
 
 log = get_logger(__name__)
 
@@ -86,6 +92,9 @@ def discover_surveys(client, user_id: str) -> dict:  # noqa: ANN001
     found: list[dict] | None = None
     source = "environment"
     if s.research_base_url:
+        # Guard the connector endpoint itself before any outbound request.
+        assert_not_blocked_platform(s.research_base_url)
+        assert_localhost_only(s.research_base_url, s)
         found = _discover_from_environment(s.research_base_url)
     if found is None:
         found = _discover_from_simulator(client, user_id, s.frontend_url)
@@ -94,6 +103,11 @@ def discover_surveys(client, user_id: str) -> dict:  # noqa: ANN001
     discovered = updated = 0
     now = datetime.now(timezone.utc).isoformat()
     for d in found:
+        # Drop discovered surveys whose URLs violate the hard guards.
+        url = d.get("url") or ""
+        if is_blocked_platform(url) or (s.research_localhost_only and not is_loopback(url)):
+            log.warning("discovery dropped by platform guard: %s", url)
+            continue
         d.setdefault("discovered_at", now)
         if _upsert_discovery(client, user_id, d) == "discovered":
             discovered += 1
