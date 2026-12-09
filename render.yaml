@@ -39,6 +39,27 @@ services:
           property: connectionString
       - key: AUTOMATION_MODE
         value: mock_only
+      - key: FRONTEND_URL
+        value: https://your-app.vercel.app
+      - key: ALLOWED_AUTOMATION_DOMAINS
+        value: your-app.vercel.app,localhost,127.0.0.1
+      - key: MAX_CONCURRENT_SESSIONS
+        value: "1"
+      # Research automation (fail-closed without these)
+      - key: RESEARCH_MODE
+        value: "true"
+      - key: RESEARCH_ENVIRONMENT
+        value: sandbox
+      - key: RESEARCH_BASE_URL
+        value: https://your-app.vercel.app
+      - key: RESEARCH_ALLOWED_ORIGINS
+        value: https://your-app.vercel.app
+      - key: RESEARCH_AUTHORIZATION_REFERENCE
+        sync: false
+      - key: SESSION_ENCRYPTION_KEY
+        sync: false
+      - key: AUTOMATION_ENABLED
+        value: "true"
 
   - type: worker
     name: ai-survey-worker
@@ -74,6 +95,27 @@ services:
           property: connectionString
       - key: AUTOMATION_MODE
         value: mock_only
+      - key: FRONTEND_URL
+        value: https://your-app.vercel.app
+      - key: ALLOWED_AUTOMATION_DOMAINS
+        value: your-app.vercel.app,localhost,127.0.0.1
+      - key: MAX_CONCURRENT_SESSIONS
+        value: "1"
+      # Research automation (fail-closed without these)
+      - key: RESEARCH_MODE
+        value: "true"
+      - key: RESEARCH_ENVIRONMENT
+        value: sandbox
+      - key: RESEARCH_BASE_URL
+        value: https://your-app.vercel.app
+      - key: RESEARCH_ALLOWED_ORIGINS
+        value: https://your-app.vercel.app
+      - key: RESEARCH_AUTHORIZATION_REFERENCE
+        sync: false
+      - key: SESSION_ENCRYPTION_KEY
+        sync: false
+      - key: AUTOMATION_ENABLED
+        value: "true"
 
   # Redis-compatible managed key-value store (private network only).
   - type: keyvalue
