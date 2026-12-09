@@ -44,7 +44,7 @@ services:
       - key: FRONTEND_URL
         value: https://aisurvey-pro.vercel.app
       - key: ALLOWED_AUTOMATION_DOMAINS
-        value: aisurvey-pro.vercel.app,localhost,127.0.0.1
+        value: aisurvey-pro.vercel.app,lasu-survey.vercel.app,localhost,127.0.0.1
       - key: MAX_CONCURRENT_SESSIONS
         value: "1"
       # Research automation (fail-closed without these)
@@ -53,9 +53,9 @@ services:
       - key: RESEARCH_ENVIRONMENT
         value: sandbox
       - key: RESEARCH_BASE_URL
-        value: https://aisurvey-pro.vercel.app
+        value: https://lasu-survey.vercel.app
       - key: RESEARCH_ALLOWED_ORIGINS
-        value: https://aisurvey-pro.vercel.app
+        value: https://aisurvey-pro.vercel.app,https://lasu-survey.vercel.app
       - key: RESEARCH_AUTHORIZATION_REFERENCE
         sync: false
       - key: SESSION_ENCRYPTION_KEY
@@ -107,7 +107,7 @@ services:
       - key: FRONTEND_URL
         value: https://aisurvey-pro.vercel.app
       - key: ALLOWED_AUTOMATION_DOMAINS
-        value: aisurvey-pro.vercel.app,localhost,127.0.0.1
+        value: aisurvey-pro.vercel.app,lasu-survey.vercel.app,localhost,127.0.0.1
       - key: MAX_CONCURRENT_SESSIONS
         value: "1"
       # Research automation (fail-closed without these)
@@ -116,9 +116,9 @@ services:
       - key: RESEARCH_ENVIRONMENT
         value: sandbox
       - key: RESEARCH_BASE_URL
-        value: https://aisurvey-pro.vercel.app
+        value: https://lasu-survey.vercel.app
       - key: RESEARCH_ALLOWED_ORIGINS
-        value: https://aisurvey-pro.vercel.app
+        value: https://aisurvey-pro.vercel.app,https://lasu-survey.vercel.app
       - key: RESEARCH_AUTHORIZATION_REFERENCE
         sync: false
       - key: SESSION_ENCRYPTION_KEY
