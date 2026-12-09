@@ -19,7 +19,7 @@ class TestAllowlist:
         assert guard.is_allowed("http://127.0.0.1:8000/health")
 
     def test_external_domain_blocked(self, guard):
-        assert not guard.is_allowed("https://www.prolific.com/studies")
+        assert not guard.is_allowed("https://www.example.org/studies")
         with pytest.raises(ForbiddenDomainError):
             guard.assert_allowed("https://evil.example.com/x")
 

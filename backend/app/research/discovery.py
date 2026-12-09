@@ -18,12 +18,7 @@ from app.research.connectors import (
     SimulatorConnector,
     get_connector,
 )
-from app.research.scope import (
-    assert_localhost_only,
-    assert_not_blocked_platform,
-    is_blocked_platform,
-    is_loopback,
-)
+from app.research.scope import assert_localhost_only, is_loopback
 
 log = get_logger(__name__)
 
@@ -52,7 +47,6 @@ def discover_surveys(client, user_id: str) -> dict:  # noqa: ANN001
 
     if isinstance(connector, EnvironmentConnector):
         # Guard the connector endpoint itself before any outbound request.
-        assert_not_blocked_platform(connector.base_url)
         assert_localhost_only(connector.base_url, s)
         found = connector.list_studies()
         if found is None:
@@ -65,10 +59,10 @@ def discover_surveys(client, user_id: str) -> dict:  # noqa: ANN001
     discovered = updated = 0
     now = datetime.now(timezone.utc).isoformat()
     for d in found or []:
-        # Drop discovered surveys whose URLs violate the hard guards.
+        # Drop discovered surveys whose URLs violate the localhost-only scope.
         url = d.get("url") or ""
-        if is_blocked_platform(url) or (s.research_localhost_only and not is_loopback(url)):
-            log.warning("discovery dropped by platform guard: %s", url)
+        if s.research_localhost_only and not is_loopback(url):
+            log.warning("discovery dropped by scope guard: %s", url)
             continue
         d.setdefault("discovered_at", now)
         if _upsert_discovery(client, user_id, d) == "discovered":

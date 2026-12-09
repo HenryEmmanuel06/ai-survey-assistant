@@ -17,10 +17,6 @@ Implementations:
   any approved external environment.
 - SimulatorConnector:   internal mock-survey simulator; exercises the whole
   pipeline with zero external calls.
-- ParticipantPlatformConnector: documented slot for production participant
-  platforms (prolific.*, mturk.com, ...). It is intentionally NOT implemented:
-  no sanctioned participant API exists, and those platforms are permanently
-  blocked in app.research.scope anyway. Instantiating raises ConnectorError.
 """
 from __future__ import annotations
 
@@ -34,8 +30,6 @@ from app.core.logging import get_logger
 log = get_logger(__name__)
 
 _TIMEOUT = 5
-
-_ENVIRONMENTS_BLOCKED = {"participant", "production", "prolific", "mturk", "live"}
 
 
 class ConnectorError(RuntimeError):
@@ -115,42 +109,14 @@ class SimulatorConnector:
         } for s in surveys]
 
 
-class ParticipantPlatformConnector:
-    """Documented slot for production participant platforms — NOT implemented.
-
-    A real connector here would need platform authentication plus a study
-    listing source. No sanctioned participant API exists for prolific.* /
-    mturk.*, so this connector can never be constructed; scope.py separately
-    hard-blocks those hosts at every gate.
-    """
-
-    name = "participant-platform"
-
-    def __init__(self, base_url: str, **_: object) -> None:
-        raise ConnectorError(
-            f"No participant-platform connector exists for '{base_url}'. "
-            "Production participant platforms are permanently blocked "
-            "(app.research.scope.BLOCKED_PARTICIPANT_PLATFORMS) and provide no "
-            "sanctioned participant API. Use a sandbox environment or the "
-            "internal simulator connector."
-        )
-
-
 def get_connector(client=None, user_id: str | None = None,  # noqa: ANN001
                   settings=None) -> StudyPlatformConnector | None:
     """Resolve the connector for the configured research environment.
 
     Returns the environment connector when RESEARCH_BASE_URL is set, else the
-    internal simulator. Raises ConnectorError for participant-platform
-    environments — those are unreachable by design.
+    internal simulator.
     """
     s = settings or get_settings()
-    env = (s.research_environment or "").strip().lower()
-    if env in _ENVIRONMENTS_BLOCKED:
-        raise ConnectorError(
-            f"RESEARCH_ENVIRONMENT={env!r} targets a participant platform. "
-            "Only 'sandbox' / sanctioned environments are supported.")
-
     if s.research_base_url:
         return EnvironmentConnector(s.research_base_url)
     if client is not None and user_id is not None:

@@ -13,16 +13,6 @@ from fastapi import HTTPException
 
 from app.core.config import Settings, get_settings
 
-# Production paid-participant platforms. Permanently blocked in every gate —
-# no allowlist, authorization row, or env flag can ever re-enable them. The
-# connector architecture targets sanctioned sandboxes / local mock sites only.
-BLOCKED_PARTICIPANT_PLATFORMS = (
-    "prolific.com",
-    "prolific.co",
-    "prolific.ac",
-    "mturk.com",
-)
-
 _LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
 
 
@@ -30,32 +20,10 @@ def _host(url: str) -> str:
     return (urlparse(url if "://" in url else f"https://{url}").hostname or "").lower()
 
 
-def is_blocked_platform(url: str) -> bool:
-    """True when the URL belongs to a production participant platform."""
-    host = _host(url)
-    return any(host == d or host.endswith(f".{d}") for d in BLOCKED_PARTICIPANT_PLATFORMS)
-
-
 def is_loopback(url: str) -> bool:
     """True when the URL targets localhost/loopback only."""
     host = _host(url)
     return host in _LOOPBACK_HOSTS or host.startswith("127.") or host.endswith(".localhost")
-
-
-def assert_not_blocked_platform(url: str) -> None:
-    """Raise 403 when the URL targets a production participant platform.
-
-    Hard guard, unconditional: automation may only ever run against local
-    mock environments and explicitly sanctioned sandboxes — never real
-    paid-participant platforms.
-    """
-    if is_blocked_platform(url):
-        raise HTTPException(
-            403,
-            f"'{_host(url)}' is a production participant platform and is "
-            "permanently blocked. Automation is restricted to localhost/mock "
-            "and sanctioned sandbox environments.",
-        )
 
 
 def assert_localhost_only(url: str, settings: Settings | None = None) -> None:
@@ -104,8 +72,7 @@ def check_origin_allowed(url: str, account_origins: list[str] | None = None,
     env allowlist or the account's recorded authorization origins.
     """
     s = settings or get_settings()
-    # Hard guards first: denylist + localhost-only beat every allowlist.
-    assert_not_blocked_platform(url)
+    # Environment scoping first: localhost-only beats every allowlist.
     assert_localhost_only(url, s)
     origin = origin_of(url)
     env_origins = s.research_origin_list

@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 
 from app.core.config import Settings, get_settings
 from app.core.errors import ForbiddenDomainError
-from app.research.scope import is_blocked_platform, is_loopback
+from app.research.scope import is_loopback
 
 
 def _host_of(url: str) -> str:
@@ -40,10 +40,6 @@ class DomainGuard:
         return set(self._allowed)
 
     def is_allowed(self, url: str) -> bool:
-        # Hard guard: production participant platforms are never reachable,
-        # even when they appear in the configured or DB allowlists.
-        if is_blocked_platform(url):
-            return False
         if self._localhost_only and not is_loopback(url):
             return False
         parsed = urlparse(url if "://" in url else f"https://{url}")

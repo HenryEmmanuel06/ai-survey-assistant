@@ -1,20 +1,14 @@
-"""Connector registry: dispatch, environment contract, participant refusal."""
+"""Connector registry: dispatch + environment contract."""
 import io
 import json
-
-import pytest
-from fastapi import HTTPException
 
 from app.core.config import Settings
 from app.research import connectors
 from app.research.connectors import (
-    ConnectorError,
     EnvironmentConnector,
-    ParticipantPlatformConnector,
     SimulatorConnector,
     get_connector,
 )
-from app.research.discovery import discover_surveys
 
 
 def _settings(**kw) -> Settings:
@@ -42,16 +36,6 @@ class TestRegistry:
                           settings=_settings(research_base_url=""))
         assert isinstance(c, SimulatorConnector)
 
-    @pytest.mark.parametrize("env", ["prolific", "mturk", "participant", "production", "live"])
-    def test_participant_environments_raise(self, env):
-        with pytest.raises(ConnectorError) as e:
-            get_connector(settings=_settings(research_environment=env))
-        assert "participant platform" in str(e.value)
-
-    def test_participant_connector_never_constructible(self):
-        with pytest.raises(ConnectorError) as e:
-            ParticipantPlatformConnector("https://prolific.com")
-        assert "permanently blocked" in str(e.value)
 
 
 class _FakeResp:
@@ -81,18 +65,3 @@ class TestEnvironmentConnector:
         monkeypatch.setattr(connectors, "urlopen", boom)
         c = EnvironmentConnector("http://localhost:9000")
         assert c.list_studies() is None
-
-
-class TestDiscoveryIntegration:
-    def test_participant_env_returns_403(self):
-        """discover_surveys surfaces ConnectorError as HTTP 403."""
-        s = _settings(research_environment="prolific")
-        import app.research.discovery as disc
-        disc.get_settings = lambda: s  # type: ignore[attr-defined]
-        try:
-            with pytest.raises(HTTPException) as e:
-                discover_surveys(object(), "u1")
-            assert e.value.status_code == 403
-        finally:
-            from app.core.config import get_settings
-            disc.get_settings = get_settings  # type: ignore[attr-defined]

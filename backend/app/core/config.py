@@ -71,8 +71,7 @@ class Settings(BaseSettings):
     allow_live_paid_studies: bool = False
     allow_unapproved_origins: bool = False
     # When true, every research/automation origin must be loopback
-    # (localhost, 127.x, *.localhost). Production participant platforms are
-    # blocked unconditionally regardless of this flag.
+    # (localhost, 127.x, *.localhost) — strict local-sandbox mode.
     research_localhost_only: bool = False
 
     # Survey filtering defaults
@@ -92,8 +91,7 @@ class Settings(BaseSettings):
     min_ai_confidence: float = 0.90
     session_encryption_key: str = ""
     # Cookie name the environment session token is injected as. Align with the
-    # sandbox/replica platform's cookie (e.g. the replica of Prolific may use
-    # "prolific_session"). Authorization: Bearer is always injected too.
+    # sandbox platform's cookie. Authorization: Bearer is always injected too.
     session_cookie_name: str = "session_token"
 
     # Research monitoring
