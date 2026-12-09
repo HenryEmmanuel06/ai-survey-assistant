@@ -1,6 +1,4 @@
 """Automation jobs: enqueue, monitor via SSE, pause/resume/cancel, reports."""
-from __future__ import annotations
-
 import json
 from uuid import UUID
 

@@ -1,6 +1,4 @@
 """AI endpoints: explain, classify, summarize, usability, usage stats."""
-from __future__ import annotations
-
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Query, Request
