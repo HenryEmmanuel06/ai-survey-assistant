@@ -91,6 +91,10 @@ class Settings(BaseSettings):
     require_human_review: bool = True
     min_ai_confidence: float = 0.90
     session_encryption_key: str = ""
+    # Cookie name the environment session token is injected as. Align with the
+    # sandbox/replica platform's cookie (e.g. the replica of Prolific may use
+    # "prolific_session"). Authorization: Bearer is always injected too.
+    session_cookie_name: str = "session_token"
 
     # Research monitoring
     enable_audit_logs: bool = True

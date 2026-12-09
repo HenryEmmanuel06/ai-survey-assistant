@@ -44,7 +44,7 @@ services:
       - key: FRONTEND_URL
         value: https://aisurvey-pro.vercel.app
       - key: ALLOWED_AUTOMATION_DOMAINS
-        value: aisurvey-pro.vercel.app,lasu-survey.vercel.app,localhost,127.0.0.1
+        value: aisurvey-pro.vercel.app,lasu-survey.vercel.app,prolificss.com,app.prolificss.com,localhost,127.0.0.1
       - key: MAX_CONCURRENT_SESSIONS
         value: "1"
       # Research automation (fail-closed without these)
@@ -53,15 +53,19 @@ services:
       - key: RESEARCH_ENVIRONMENT
         value: sandbox
       - key: RESEARCH_BASE_URL
-        value: https://lasu-survey.vercel.app
+        value: https://app.prolificss.com
       - key: RESEARCH_ALLOWED_ORIGINS
-        value: https://aisurvey-pro.vercel.app,https://lasu-survey.vercel.app
+        value: https://aisurvey-pro.vercel.app,https://lasu-survey.vercel.app,https://prolificss.com,https://app.prolificss.com
       - key: RESEARCH_AUTHORIZATION_REFERENCE
         sync: false
       - key: SESSION_ENCRYPTION_KEY
         sync: false
       - key: AUTOMATION_ENABLED
         value: "true"
+      # Cookie name the environment session token is injected as — set this to
+      # whatever the replica platform's session cookie is called.
+      - key: SESSION_COOKIE_NAME
+        value: session_token
       # Hard safety: when "true", only localhost/loopback origins are allowed.
       # "false" needed for the deployed Vercel frontend origin; participant
       # platforms (prolific.com/.co/.ac, mturk.com) are blocked regardless.
@@ -107,7 +111,7 @@ services:
       - key: FRONTEND_URL
         value: https://aisurvey-pro.vercel.app
       - key: ALLOWED_AUTOMATION_DOMAINS
-        value: aisurvey-pro.vercel.app,lasu-survey.vercel.app,localhost,127.0.0.1
+        value: aisurvey-pro.vercel.app,lasu-survey.vercel.app,prolificss.com,app.prolificss.com,localhost,127.0.0.1
       - key: MAX_CONCURRENT_SESSIONS
         value: "1"
       # Research automation (fail-closed without these)
@@ -116,15 +120,19 @@ services:
       - key: RESEARCH_ENVIRONMENT
         value: sandbox
       - key: RESEARCH_BASE_URL
-        value: https://lasu-survey.vercel.app
+        value: https://app.prolificss.com
       - key: RESEARCH_ALLOWED_ORIGINS
-        value: https://aisurvey-pro.vercel.app,https://lasu-survey.vercel.app
+        value: https://aisurvey-pro.vercel.app,https://lasu-survey.vercel.app,https://prolificss.com,https://app.prolificss.com
       - key: RESEARCH_AUTHORIZATION_REFERENCE
         sync: false
       - key: SESSION_ENCRYPTION_KEY
         sync: false
       - key: AUTOMATION_ENABLED
         value: "true"
+      # Cookie name the environment session token is injected as — set this to
+      # whatever the replica platform's session cookie is called.
+      - key: SESSION_COOKIE_NAME
+        value: session_token
       # Hard safety: when "true", only localhost/loopback origins are allowed.
       # "false" needed for the deployed Vercel frontend origin; participant
       # platforms (prolific.com/.co/.ac, mturk.com) are blocked regardless.

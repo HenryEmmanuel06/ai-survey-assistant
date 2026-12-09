@@ -21,8 +21,9 @@ from app.automation.events import bus
 from app.automation.question_detector import DetectedQuestion, answer_question, detect_questions
 from app.automation.session_manager import capture_screenshot, manager
 from app.core.config import get_settings
-from app.core.database import service_client
+from app.core.database import get_service_client
 from app.core.logging import get_logger
+from app.research.crypto import decrypt_credentials
 from app.research.filters import evaluate_survey
 from app.research.scope import check_origin_allowed, check_study_approved
 
@@ -166,9 +167,27 @@ async def _process_survey(page, client, session_id: str, user_id: str,  # noqa: 
         return processed, tokens
 
 
+async def _authenticate_browser(context, token: str, origins: list[str],  # noqa: ANN001
+                                cookie_name: str) -> None:
+    """Inject the environment session credential into the browser context.
+
+    Mirrors a real authenticated session: the token is presented as a session
+    cookie scoped to each allowlisted origin plus an Authorization header for
+    API-style auth. Scope stays bounded by the origin allowlists.
+    """
+    await context.set_extra_http_headers({"Authorization": f"Bearer {token}"})
+    cookies = [
+        {"name": cookie_name, "value": token, "url": o,
+         "httpOnly": True, "secure": o.startswith("https"), "sameSite": "Lax"}
+        for o in origins
+    ]
+    if cookies:
+        await context.add_cookies(cookies)
+
+
 async def _run(session_id: str, user_id: str) -> None:
     settings = get_settings()
-    client = service_client()
+    client = get_service_client()
     channel = f"research-session:{session_id}"
 
     # Deduplication: only the worker that first claims a 'queued' session runs it.
@@ -222,6 +241,25 @@ async def _run(session_id: str, user_id: str) -> None:
 
     try:
         browser = await manager.launch(guard)
+
+        # ---- authenticate: inject stored session credentials ----
+        token: str | None = None
+        if account.get("credentials_encrypted"):
+            try:
+                token = decrypt_credentials(
+                    account["credentials_encrypted"]).get("token")
+            except Exception as exc:  # noqa: BLE001
+                log.warning("credential decrypt failed for account %s: %s",
+                            account.get("id"), exc)
+        if token:
+            cookie_origins = sorted({o for o in
+                                     (account_origin_list + [account.get("base_url") or ""])
+                                     if o})
+            await _authenticate_browser(
+                browser.context, token, cookie_origins, settings.session_cookie_name)
+            _event(client, session_id, user_id, "auth",
+                   message="Session credentials injected into browser context")
+
         for d in discoveries:
             status = await _wait_while_paused(client, session_id, channel)
             if status in ("stopped", "emergency_stopped", "failed") or \
