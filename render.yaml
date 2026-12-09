@@ -28,6 +28,8 @@ services:
         value: https://your-app.vercel.app
       - key: AI_PROVIDER
         value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash-lite
       - key: OPENAI_API_KEY
         sync: false
       - key: GEMINI_API_KEY
@@ -84,6 +86,8 @@ services:
         generateValue: true
       - key: AI_PROVIDER
         value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash-lite
       - key: OPENAI_API_KEY
         sync: false
       - key: GEMINI_API_KEY
