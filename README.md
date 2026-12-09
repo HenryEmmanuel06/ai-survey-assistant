@@ -134,7 +134,7 @@ Backend (`backend/.env`) — see `backend/.env.example`. Required:
 SUPABASE_URL=https://xxxx.supabase.co
 SUPABASE_ANON_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...
-SECRET_KEY=...                  # Supabase JWT secret (Settings → API → JWT Secret) for HS256 tokens
+SECRET_KEY=                     # optional: legacy HS256 tokens during key rotation — see JWT section
 CORS_ORIGINS=http://localhost:3000
 REDIS_URL=redis://localhost:6379/0
 AI_PROVIDER=openai
@@ -253,7 +253,12 @@ cd frontend && npm run typecheck && npm run lint
 
 ## Security model
 
-- Supabase JWT verification on every private endpoint (HS256 via JWT secret, or ES256/RS256 via Supabase JWKS).
+- Supabase JWT verification on every private endpoint: asymmetric tokens
+  (ES256/RS256/EdDSA) verify against `{SUPABASE_URL}/auth/v1/.well-known/jwks.json`
+  with signature, expiry, issuer and audience enforced, a 1-hour JWKS cache, and a
+  one-time refresh on unknown `kid` for signing-key rotation. Legacy HS256 tokens
+  verify against `SECRET_KEY` when set, else delegate to `/auth/v1/user`.
+  `SUPABASE_JWT_AUDIENCE`/`SUPABASE_JWT_ISSUER` override defaults if needed.
 - All user tables have RLS policies; the service-role key is only used server-side with explicit `user_id` scoping.
 - Domain allowlist enforced at the network layer (Playwright route interception) — redirects included.
 - Per-user AI spend limits, token accounting in `ai_usage_logs`, rate limiting via slowapi.

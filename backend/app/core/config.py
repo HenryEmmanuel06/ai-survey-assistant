@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
 
     # Security
-    secret_key: str = ""
+    secret_key: str = ""  # legacy: only needed for HS256 tokens during key rotation
     cors_origins: str = "http://localhost:3000"
     frontend_url: str = "http://localhost:3000"  # public URL of the Next.js app
 
@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_anon_key: str = ""
     supabase_service_role_key: str = ""
+    # JWT verification against {supabase_url}/auth/v1/.well-known/jwks.json.
+    # Overrides only needed for non-standard iss/aud; defaults match Supabase.
+    supabase_jwt_audience: str = "authenticated"
+    supabase_jwt_issuer: str = ""  # defaults to {supabase_url}/auth/v1
 
     # Redis
     redis_url: str = "redis://localhost:6379/0"
@@ -138,8 +142,10 @@ class Settings(BaseSettings):
                 missing.append("SUPABASE_URL")
             if not self.supabase_anon_key:
                 missing.append("SUPABASE_ANON_KEY")
-            if not self.secret_key:
-                missing.append("SECRET_KEY")
+            if not self.supabase_service_role_key:
+                missing.append("SUPABASE_SERVICE_ROLE_KEY")
+            # SECRET_KEY is optional: asymmetric tokens verify against JWKS;
+            # legacy HS256 tokens fall back to the Supabase userinfo endpoint.
             if self.ai_provider == "openai" and not self.openai_api_key:
                 missing.append("OPENAI_API_KEY")
             if self.ai_provider == "gemini" and not self.gemini_api_key:

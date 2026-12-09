@@ -28,10 +28,13 @@ def test_allowed_domain_list_parsing():
 
 
 def test_validate_runtime_reports_missing():
-    s = Settings(app_env="production", supabase_url="", secret_key="")
+    s = Settings(app_env="production", supabase_url="", secret_key="",
+                 supabase_service_role_key="")
     missing = s.validate_runtime()
     assert "SUPABASE_URL" in missing
-    assert "SECRET_KEY" in missing
+    assert "SUPABASE_SERVICE_ROLE_KEY" in missing
+    # SECRET_KEY is optional — asymmetric tokens verify against JWKS.
+    assert "SECRET_KEY" not in missing
 
 
 def test_validate_runtime_test_env_silent():
