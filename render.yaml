@@ -1,0 +1,82 @@
+# Render Blueprint — AI Survey Assistant backend
+# Frontend deploys separately on Vercel (root directory: frontend).
+services:
+  - type: web
+    name: ai-survey-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: starter # Playwright + Chromium need ~1GB RAM; upgrade to standard if OOM
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: API_PREFIX
+        value: /api/v1
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://your-app.vercel.app
+      - key: AI_PROVIDER
+        value: openai
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          name: ai-survey-redis
+          type: keyvalue
+          property: connectionString
+      - key: AUTOMATION_MODE
+        value: mock_only
+
+  - type: worker
+    name: ai-survey-worker
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerCommand: python -m app.workers.worker
+    plan: starter
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: API_PREFIX
+        value: /api/v1
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AI_PROVIDER
+        value: openai
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          name: ai-survey-redis
+          type: keyvalue
+          property: connectionString
+      - key: AUTOMATION_MODE
+        value: mock_only
+
+  # Redis-compatible managed key-value store (private network only).
+  - type: keyvalue
+    name: ai-survey-redis
+    plan: free
+    ipAllowList: []
