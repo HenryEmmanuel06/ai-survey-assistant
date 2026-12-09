@@ -27,7 +27,7 @@ services:
       - key: CORS_ORIGINS
         value: https://your-app.vercel.app
       - key: AI_PROVIDER
-        value: openai
+        value: gemini
       - key: OPENAI_API_KEY
         sync: false
       - key: GEMINI_API_KEY
@@ -83,7 +83,7 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: AI_PROVIDER
-        value: openai
+        value: gemini
       - key: OPENAI_API_KEY
         sync: false
       - key: GEMINI_API_KEY
