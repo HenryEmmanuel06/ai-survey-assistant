@@ -13,30 +13,6 @@ from fastapi import HTTPException
 
 from app.core.config import Settings, get_settings
 
-_LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
-
-
-def _host(url: str) -> str:
-    return (urlparse(url if "://" in url else f"https://{url}").hostname or "").lower()
-
-
-def is_loopback(url: str) -> bool:
-    """True when the URL targets localhost/loopback only."""
-    host = _host(url)
-    return host in _LOOPBACK_HOSTS or host.startswith("127.") or host.endswith(".localhost")
-
-
-def assert_localhost_only(url: str, settings: Settings | None = None) -> None:
-    """Raise 403 when RESEARCH_LOCALHOST_ONLY is on and the URL isn't loopback."""
-    s = settings or get_settings()
-    if s.research_localhost_only and not is_loopback(url):
-        raise HTTPException(
-            403,
-            f"RESEARCH_LOCALHOST_ONLY is enabled — '{_host(url)}' is not a "
-            "loopback origin. Point RESEARCH_BASE_URL / account base_url at a "
-            "localhost mock site, or disable the flag for a sanctioned sandbox.",
-        )
-
 
 def require_research_ready(settings: Settings | None = None) -> None:
     """Fail closed: reject when research configuration is incomplete."""
@@ -72,8 +48,6 @@ def check_origin_allowed(url: str, account_origins: list[str] | None = None,
     env allowlist or the account's recorded authorization origins.
     """
     s = settings or get_settings()
-    # Environment scoping first: localhost-only beats every allowlist.
-    assert_localhost_only(url, s)
     origin = origin_of(url)
     env_origins = s.research_origin_list
     auth_origins = [o.rstrip("/") for o in (account_origins or [])]

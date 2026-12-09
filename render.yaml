@@ -66,10 +66,6 @@ services:
       # whatever the replica platform's session cookie is called.
       - key: SESSION_COOKIE_NAME
         value: session_token
-      # When "true", only localhost/loopback origins are allowed — strict
-      # local-sandbox mode. Keep "false" for the deployed environments.
-      - key: RESEARCH_LOCALHOST_ONLY
-        value: "false"
 
   - type: worker
     name: ai-survey-worker
@@ -132,10 +128,6 @@ services:
       # whatever the replica platform's session cookie is called.
       - key: SESSION_COOKIE_NAME
         value: session_token
-      # When "true", only localhost/loopback origins are allowed — strict
-      # local-sandbox mode. Keep "false" for the deployed environments.
-      - key: RESEARCH_LOCALHOST_ONLY
-        value: "false"
 
   # Redis-compatible managed key-value store (private network only).
   - type: keyvalue

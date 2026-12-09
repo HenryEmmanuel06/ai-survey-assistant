@@ -15,9 +15,8 @@ from __future__ import annotations
 
 from urllib.parse import urlparse
 
-from app.core.config import Settings, get_settings
+from app.core.config import get_settings
 from app.core.errors import ForbiddenDomainError
-from app.research.scope import is_loopback
 
 
 def _host_of(url: str) -> str:
@@ -26,22 +25,18 @@ def _host_of(url: str) -> str:
 
 
 class DomainGuard:
-    def __init__(self, extra_domains: list[str] | None = None,
-                 settings: Settings | None = None) -> None:
-        s = settings or get_settings()
+    def __init__(self, extra_domains: list[str] | None = None) -> None:
+        s = get_settings()
         allowed = set(s.allowed_domain_list)
         if extra_domains:
             allowed |= {d.strip().lower() for d in extra_domains if d.strip()}
         self._allowed = allowed
-        self._localhost_only = s.research_localhost_only
 
     @property
     def allowed(self) -> set[str]:
         return set(self._allowed)
 
     def is_allowed(self, url: str) -> bool:
-        if self._localhost_only and not is_loopback(url):
-            return False
         parsed = urlparse(url if "://" in url else f"https://{url}")
         if parsed.scheme not in ("http", "https"):
             return False
